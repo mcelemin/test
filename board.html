@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>All-Stars Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f2f5;color:#1a2f5e;padding:20px}
+h1{text-align:center;margin-bottom:4px;font-size:22px}
+.sub{text-align:center;color:#888;font-size:12px;margin-bottom:18px}
+.container{max-width:1300px;margin:0 auto}
+.panel{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.panel h2{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.tabs{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:7px 14px;border:2px solid #ccc;border-radius:8px;cursor:pointer;font-weight:700;font-size:12px;transition:.2s}
+.tab:hover{opacity:.85}.tab.active{color:#fff}
+.tab[data-d="mon"]{border-color:#e63946}.tab[data-d="mon"].active{background:#e63946}
+.tab[data-d="tue"]{border-color:#7209b7}.tab[data-d="tue"].active{background:#7209b7}
+.tab[data-d="wed"]{border-color:#f77f00}.tab[data-d="wed"].active{background:#f77f00}
+.tab[data-d="thu"]{border-color:#0077b6}.tab[data-d="thu"].active{background:#0077b6}
+.tab[data-d="fri"]{border-color:#2dc653}.tab[data-d="fri"].active{background:#2dc653}
+.tab[data-d="dir"]{border-color:#555}.tab[data-d="dir"].active{background:#555}
+textarea{width:100%;border:1px solid #ddd;border-radius:8px;padding:10px;font-family:monospace;font-size:11px;resize:vertical}
+.btn{padding:8px 18px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:4px}
+.btn-p{background:#1a2f5e;color:#fff}.btn-p:hover{background:#2a4a8e}
+.btn-d{background:#e63946;color:#fff}.btn-d:hover{background:#c5303c}
+.btn-g{background:#2dc653;color:#fff}.btn-g:hover{background:#25a847}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+table.st{width:100%;border-collapse:collapse;font-size:12px}
+table.st th{background:#1a2f5e;color:#fff;padding:8px 6px;text-align:center;font-size:10px;text-transform:uppercase}
+table.st th:nth-child(2){text-align:left}
+table.st td{padding:7px 6px;text-align:center;border-bottom:1px solid #eee}
+table.st td:nth-child(2){text-align:left;font-weight:600}
+table.st tr:nth-child(even){background:#f8f9fa}
+.pts-cell{font-weight:800;color:#1a2f5e}
+.parsed{margin-top:10px;font-size:12px;background:#f8f9fa;border-radius:8px;padding:12px;overflow-x:auto}
+.parsed table{width:100%;border-collapse:collapse;font-size:11px}
+.parsed th,.parsed td{padding:5px 8px;border:1px solid #eee;text-align:left}
+.parsed th{background:#e6f0ff;font-weight:700}
+.parsed tr.gold{background:#fff9e6}.parsed tr.silver{background:#f5f5f5}.parsed tr.bronze{background:#fdf0ec}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-bottom:14px}
+.card{border-radius:10px;padding:10px;border:2px solid;text-align:center}
+.card h3{font-size:11px;font-weight:800;margin-bottom:6px}
+.card .w{font-size:11px;line-height:1.7}
+.toast{position:fixed;bottom:20px;right:20px;background:#1a2f5e;color:#fff;padding:10px 18px;border-radius:8px;font-size:12px;opacity:0;transition:.3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
+.dot.ok{background:#2dc653}.dot.no{background:#ccc}
+/* open answers */
+.oa-card{border:1px solid #ddd;border-radius:10px;padding:12px;margin-bottom:10px;background:#fafbfc}
+.oa-card .alias{font-weight:700;font-size:13px;margin-bottom:6px}
+.oa-card .q-label{font-size:10px;color:#888;text-transform:uppercase;margin-top:8px}
+.oa-card .answer{font-size:12px;background:#fff;border:1px solid #eee;border-radius:6px;padding:8px;margin:4px 0;white-space:pre-wrap}
+.oa-card select{padding:4px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;font-weight:600}
+.oa-card .score-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.oa-card .score-row label{font-size:11px;color:#555}
+/* directory */
+.dir-table{width:100%;border-collapse:collapse;font-size:12px}
+.dir-table th{background:#555;color:#fff;padding:8px;text-align:left}
+.dir-table td{padding:6px 8px;border-bottom:1px solid #eee}
+.dir-table input,.dir-table select{padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;width:100%}
+.fri-manual{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.fri-manual .mc{border:1px solid #eee;border-radius:10px;padding:12px;text-align:center}
+.fri-manual .medal{font-size:28px}
+.fri-manual label{display:block;font-size:10px;color:#888;margin:5px 0 2px;text-transform:uppercase}
+.fri-manual select{width:100%;padding:6px;border:1px solid #ddd;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🏆 All-Stars Leaderboard Manager</h1>
+<p class="sub">Pega emails → evalúa respuestas abiertas → ranking automático → copia HTML</p>
+
+<div class="panel">
+  <h2>📝 Gestión</h2>
+  <div class="tabs" id="tabs"></div>
+  <div id="mainArea"></div>
+</div>
+
+<div class="panel">
+  <h2>📊 Ranking en Vivo</h2>
+  <div class="cards" id="daySummary"></div>
+  <table class="st" id="siteTable"></table>
+</div>
+
+<div class="panel">
+  <h2>📋 HTML para la Wiki</h2>
+  <textarea id="wikiOut" rows="10" readonly></textarea>
+  <div class="btn-row">
+    <button class="btn btn-g" onclick="copyWiki()">📋 Copiar HTML</button>
+    <button class="btn btn-p" onclick="dlBackup()">💾 Backup JSON</button>
+  </div>
+  <div style="margin-top:12px;padding-top:12px;border-top:1px solid #eee">
+    <label style="font-size:11px;color:#888">Importar backup:</label>
+    <textarea id="impArea" rows="3" placeholder="Pega JSON aquí..."></textarea>
+    <button class="btn btn-p" onclick="impBackup()" style="margin-top:6px">📥 Importar</button>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const SITES=["BCN8","BER8","BHX8","BLQ8","CDG8","DTM8","DTM9","FCO8","FRAX","HAJ8","KSF7","LBA8","LCY8","LEJ7","LIL8","LIN8","LYS8","MAD8","MAN8","MUC7","NUE9","ORY8","SBS2","SNG1","STN8","SXW2"];
+const DAYS=[
+  {k:"mon",l:"MONDAY",n:"Road to the Final",i:"⚽",c:"#e63946"},
+  {k:"tue",l:"TUESDAY",n:"AI Knowledge Blitz",i:"🎯",c:"#7209b7"},
+  {k:"wed",l:"WEDNESDAY",n:"Process Roulette",i:"🎲",c:"#f77f00"},
+  {k:"thu",l:"THURSDAY",n:"Escape the Room",i:"🔐",c:"#0077b6"},
+  {k:"fri",l:"FRIDAY",n:"Photo Booth Challenge",i:"📸",c:"#2dc653"}
+];
+const MEDALS=["🥇","🥈","🥉"],PTS=[3,2,1];
+const OA_SCORES={"muy bien":3,"bien":2,"medio":1,"base":0};
+const OA_OPTS=Object.keys(OA_SCORES);
+
+let db=JSON.parse(localStorage.getItem("allstars3")||'{}');
+if(!db.dir)db.dir={};// alias->site directory
+if(!db.days)db.days={};
+let act="mon";
+
+function save(){localStorage.setItem("allstars3",JSON.stringify(db))}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500)}
+function siteOf(alias){return db.dir[alias.toLowerCase()]||""}
+function setSite(alias,site){if(alias)db.dir[alias.toLowerCase()]=site.toUpperCase();save()}
+
+// ── INIT ──
+function init(){
+  const allTabs=[...DAYS,{k:"dir",l:"DIRECTORIO",i:"📒",c:"#555"}];
+  document.getElementById("tabs").innerHTML=allTabs.map(d=>{
+    const has=d.k==="dir"?Object.keys(db.dir).length>0:(db.days[d.k]?.entries?.length>0);
+    return `<div class="tab${d.k===act?" active":""}" data-d="${d.k}" onclick="act='${d.k}';init()"><span class="dot ${has?"ok":"no"}"></span>${d.i} ${d.l}</div>`;
+  }).join("");
+  if(act==="dir") renderDirectory();
+  else renderDayView();
+  renderStandings();renderWiki();
+}
+
+// ── DIRECTORY (alias→site) ──
+function renderDirectory(){
+  const el=document.getElementById("mainArea");
+  const aliases=Object.keys(db.dir).sort();
+  const sopts=SITES.map(s=>`<option value="${s}">${s}</option>`).join("");
+  el.innerHTML=`<p style="font-size:12px;color:#888;margin-bottom:10px">Asigna el site a cada alias. Se usa automáticamente en todos los días.</p>
+    <div style="margin-bottom:10px"><input id="newAlias" placeholder="Nuevo alias" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:12px;width:150px">
+    <select id="newSite" style="padding:6px;border:1px solid #ddd;border-radius:6px;font-size:12px"><option value="">Site</option>${sopts}</select>
+    <button class="btn btn-p" onclick="addDir()" style="padding:6px 14px">+ Añadir</button></div>
+    <table class="dir-table"><tr><th>Alias</th><th>Site</th><th></th></tr>
+    ${aliases.map(a=>`<tr><td>${a}</td><td><select onchange="setSite('${a}',this.value);init()"><option value="">—</option>${SITES.map(s=>`<option value="${s}"${db.dir[a]===s?" selected":""}>${s}</option>`).join("")}</select></td><td><button class="btn btn-d" style="padding:4px 10px;font-size:11px" onclick="delete db.dir['${a}'];save();init()">✕</button></td></tr>`).join("")}
+    </table>`;
+}
+function addDir(){
+  const a=document.getElementById("newAlias").value.trim();
+  const s=document.getElementById("newSite").value;
+  if(a){setSite(a,s);init();toast("✅ "+a+" añadido")}
+}
+
+// ── PARSE EMAILS ──
+function parseEmail(txt,day){
+  const lines=txt.split("\n").map(l=>l.trim());
+  const get=pat=>{for(const l of lines){const m=l.match(pat);if(m)return m[1].trim()}return null};
+  const alias=get(/^Alias:\s*(.+)/i)||get(/^Login:\s*(.+)/i)||"";
+  const emailSite=get(/^Site:\s*(.+)/i)||"";
+  if(emailSite&&alias)setSite(alias,emailSite);
+  const site=emailSite||siteOf(alias);
+
+  let metrics={},open=[];
+  if(day==="mon"){
+    const goals=get(/^Total Goals:\s*(\S+)/i)||"0/0";
+    const gn=parseInt(goals);
+    metrics={goals,goalsNum:gn,time:parseInt(get(/^Total Time:\s*(\d+)/i)||"9999"),rounds:get(/^Rounds Cleared:\s*(\S+)/i)||""};
+    // extra time answer
+    const etIdx=lines.findIndex(l=>/EXTRA TIME ANSWER/i.test(l));
+    if(etIdx>=0){
+      const ans=lines.slice(etIdx+1).filter(l=>l&&!/^={3,}/.test(l)).join(" ").trim();
+      if(ans)open.push({q:"Extra Time Answer",a:ans,score:null});
+    }
+  } else if(day==="tue"){
+    metrics={score:parseInt(get(/^Score:\s*(\d+)/i)||"0"),correct:get(/^Correct:\s*(\S+)/i)||"",streak:get(/^Max Streak:\s*(\d+)/i)||"",time:parseInt(get(/^Time:\s*(\d+)/i)||"9999")};
+    const qIdx=lines.findIndex(l=>/Q16 OPEN ANSWER/i.test(l));
+    if(qIdx>=0){
+      const ans=lines.slice(qIdx+1).filter(l=>l&&!/^={3,}/.test(l)).join(" ").trim();
+      if(ans)open.push({q:"Q16 Open Answer",a:ans,score:null});
+    }
+  } else if(day==="wed"){
+    const te=get(/^Time elapsed:\s*(\S+)/i)||"99:99";
+    const p=te.split(":");const secs=parseInt(p[0]||0)*60+parseInt(p[1]||0);
+    metrics={total:parseInt(get(/^TOTAL:\s*(\d+)/i)||"0"),closed:parseInt(get(/^Closed:\s*(\d+)/i)||"0"),bonus:parseInt(get(/^Bonus:\s*(\d+)/i)||"0"),time:secs,category:get(/^Category:\s*(.+)/i)||""};
+    // bonus questions
+    for(let bi=1;bi<=2;bi++){
+      const bIdx=lines.findIndex(l=>new RegExp(`Bonus Q${bi}:`,"i").test(l));
+      if(bIdx>=0){
+        const qText=lines[bIdx].replace(/^Bonus Q\d+:\s*/i,"");
+        // answer is on the line(s) after "Answer:"
+        const aIdx=lines.findIndex((l,j)=>j>bIdx&&/^Answer:/i.test(l));
+        if(aIdx>=0){
+          const ans=lines[aIdx].replace(/^Answer:\s*/i,"").trim();
+          if(ans)open.push({q:`Bonus Q${bi}: ${qText.substring(0,60)}`,a:ans,score:null});
+        }
+      }
+    }
+  } else if(day==="thu"){
+    const escaped=get(/^Escaped:\s*(.+)/i)||"No";
+    const locks=parseInt(get(/^Locks opened:\s*(\S+)/i)||"0");
+    const time=parseInt(get(/^Time:\s*(\d+)/i)||"9999");
+    const hints=parseInt(get(/^Hints used:\s*(\d+)/i)||"0");
+    const penM=txt.match(/(\d+)s penalty/);
+    const penalty=penM?parseInt(penM[1]):hints*10;
+    metrics={escaped:escaped.toLowerCase()==="yes",locks,time,hints,penalty,effectiveTime:time+penalty};
+  } else if(day==="fri"){
+    const caption=get(/^Caption:\s*(.+)/i)||"";
+    const prompt=get(/^Prompt:\s*(.+)/i)||"";
+    metrics={caption,prompt};
+    if(caption)open.push({q:"Caption",a:caption,score:null});
+  }
+  return {alias,site:site.toUpperCase(),day,...metrics,open};
+}
+
+function splitEmails(txt){
+  const re=/(?:⚽.*RESULTS|🎯.*RESULTS|PROCESS ROULETTE.*SUBMISSION|🔐.*RESULTS|📸.*SUBMISSION)/i;
+  const results=[];let cur=[];
+  for(const line of txt.split("\n")){
+    if(re.test(line)&&cur.length>0){results.push(cur.join("\n"));cur=[]}
+    cur.push(line);
+  }
+  if(cur.length)results.push(cur.join("\n"));
+  return results.length?results:[txt];
+}
+
+function parseAndSave(){
+  const box=document.getElementById("emailBox");
+  if(!box||!box.value.trim()){toast("⚠️ Pega al menos un email");return}
+  const blocks=splitEmails(box.value);
+  if(!db.days[act])db.days[act]={entries:[]};
+  const entries=db.days[act].entries;
+  let added=0;
+  for(const block of blocks){
+    const p=parseEmail(block,act);
+    if(!p.alias)continue;
+    const idx=entries.findIndex(e=>e.alias.toLowerCase()===p.alias.toLowerCase());
+    if(idx>=0){
+      // preserve existing open answer scores
+      const old=entries[idx];
+      if(old.open&&p.open){
+        p.open.forEach((o,i)=>{if(old.open[i]&&old.open[i].score!==null)o.score=old.open[i].score});
+      }
+      entries[idx]=p;
+    } else entries.push(p);
+    added++;
+  }
+  if(act!=="fri")autoRank(act);
+  save();toast(`✅ ${added} resultado(s) parseado(s)`);box.value="";init();
+}
+
+function totalScore(e,day){
+  let base=0;
+  if(day==="mon")base=e.goalsNum||0;
+  else if(day==="tue")base=e.score||0;
+  else if(day==="wed")base=e.total||0;
+  else if(day==="thu")return 0;// ranked differently
+  const oaBonus=(e.open||[]).reduce((s,o)=>s+(o.score!==null?OA_SCORES[o.score]||0:0),0);
+  return base+oaBonus;
+}
+
+function autoRank(day){
+  const entries=db.days[day]?.entries||[];
+  if(!entries.length)return;
+  let sorted=[...entries];
+  if(day==="mon")sorted.sort((a,b)=>totalScore(b,"mon")-totalScore(a,"mon")||(a.time-b.time));
+  else if(day==="tue")sorted.sort((a,b)=>totalScore(b,"tue")-totalScore(a,"tue")||(a.time-b.time));
+  else if(day==="wed")sorted.sort((a,b)=>totalScore(b,"wed")-totalScore(a,"wed")||(a.time-b.time));
+  else if(day==="thu")sorted.sort((a,b)=>{
+    if(a.escaped!==b.escaped)return a.escaped?-1:1;
+    if(a.locks!==b.locks)return b.locks-a.locks;
+    return a.effectiveTime-b.effectiveTime;
+  });
+  db.days[day].winners=sorted.slice(0,3).map(e=>({name:e.alias,site:e.site||siteOf(e.alias)}));
+}
+
+function saveOAScore(alias,qIdx,val){
+  const entries=db.days[act]?.entries||[];
+  const e=entries.find(x=>x.alias===alias);
+  if(e&&e.open&&e.open[qIdx])e.open[qIdx].score=val;
+  if(act!=="fri")autoRank(act);
+  save();renderStandings();renderWiki();renderParsed();
+}
+
+function clearDay(){
+  if(!confirm("¿Limpiar resultados de este día?"))return;
+  delete db.days[act];save();init();toast("🗑️ Limpiado");
+}
+
+// ── DAY VIEW ──
+function renderDayView(){
+  const el=document.getElementById("mainArea");
+  const isFri=act==="fri";
+  const entries=db.days[act]?.entries||[];
+  const winners=db.days[act]?.winners||[];
+
+  let friManual="";
+  if(isFri&&entries.length){
+    const opts=entries.map(e=>`<option value="${e.alias}">${e.alias} (${e.site||siteOf(e.alias)||"?"})</option>`).join("");
+    friManual=`<p style="font-size:11px;color:#888;margin-top:10px">📸 Friday es manual — selecciona ganadores:</p>
+      <div class="fri-manual">${[0,1,2].map(i=>`<div class="mc"><div class="medal">${MEDALS[i]}</div>
+        <label>Ganador</label><select id="fw${i}"><option value="">—</option>${opts}</select></div>`).join("")}</div>
+      <div class="btn-row"><button class="btn btn-p" onclick="saveFriWinners()">💾 Guardar ganadores Friday</button></div>`;
+  }
+
+  el.innerHTML=`<textarea id="emailBox" rows="6" placeholder="Pega aquí los emails de resultados (uno o varios)..."></textarea>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="parseAndSave()">⚡ Parsear y Guardar</button>
+      <button class="btn btn-d" onclick="clearDay()">🗑️ Limpiar día</button>
+    </div>${friManual}<div id="parsedView"></div><div id="openAnswers"></div>`;
+
+  if(isFri)setTimeout(()=>{[0,1,2].forEach(i=>{const s=document.getElementById("fw"+i);if(s&&winners[i])s.value=winners[i].name})},0);
+  renderParsed();renderOpenAnswers();
+}
+
+function saveFriWinners(){
+  const entries=db.days.fri?.entries||[];
+  if(!db.days.fri)db.days.fri={entries:[]};
+  db.days.fri.winners=[0,1,2].map(i=>{
+    const alias=document.getElementById("fw"+i)?.value||"";
+    return{name:alias,site:siteOf(alias)||entries.find(e=>e.alias===alias)?.site||""};
+  });
+  save();init();toast("✅ Ganadores Friday guardados");
+}
+
+function renderParsed(){
+  const el=document.getElementById("parsedView");
+  if(!el)return;
+  const entries=db.days[act]?.entries||[];
+  if(!entries.length){el.innerHTML="";return}
+
+  let cols,rows;
+  const sorted=[...entries];
+  if(act==="mon"){
+    sorted.sort((a,b)=>totalScore(b,"mon")-totalScore(a,"mon")||(a.time-b.time));
+    cols=["#","Alias","Site","Goals","Time","OA Bonus","Total"];
+    rows=sorted.map((e,i)=>{const oa=(e.open||[]).reduce((s,o)=>s+(o.score!==null?OA_SCORES[o.score]||0:0),0);
+      return[i+1,e.alias,e.site||siteOf(e.alias),e.goals,e.time+"s",oa,totalScore(e,"mon")]});
+  } else if(act==="tue"){
+    sorted.sort((a,b)=>totalScore(b,"tue")-totalScore(a,"tue")||(a.time-b.time));
+    cols=["#","Alias","Site","Score","Correct","Streak","Time","OA Bonus","Total"];
+    rows=sorted.map((e,i)=>{const oa=(e.open||[]).reduce((s,o)=>s+(o.score!==null?OA_SCORES[o.score]||0:0),0);
+      return[i+1,e.alias,e.site||siteOf(e.alias),e.score,e.correct,e.streak,e.time+"s",oa,totalScore(e,"tue")]});
+  } else if(act==="wed"){
+    sorted.sort((a,b)=>totalScore(b,"wed")-totalScore(a,"wed")||(a.time-b.time));
+    cols=["#","Alias","Site","Closed","Bonus","Time","OA Bonus","Total"];
+    rows=sorted.map((e,i)=>{const oa=(e.open||[]).reduce((s,o)=>s+(o.score!==null?OA_SCORES[o.score]||0:0),0);
+      const tm=Math.floor(e.time/60)+":"+String(e.time%60).padStart(2,"0");
+      return[i+1,e.alias,e.site||siteOf(e.alias),e.closed,e.bonus,tm,oa,totalScore(e,"wed")]});
+  } else if(act==="thu"){
+    sorted.sort((a,b)=>{if(a.escaped!==b.escaped)return a.escaped?-1:1;if(a.locks!==b.locks)return b.locks-a.locks;return a.effectiveTime-b.effectiveTime});
+    cols=["#","Alias","Site","Escaped","Locks","Time","Hints","Eff.Time"];
+    rows=sorted.map((e,i)=>[i+1,e.alias,e.site||siteOf(e.alias),e.escaped?"✅":"❌",e.locks+"/4",e.time+"s",e.hints,e.effectiveTime+"s"]);
+  } else {
+    cols=["#","Alias","Site","Caption"];
+    rows=entries.map((e,i)=>[i+1,e.alias,e.site||siteOf(e.alias),(e.caption||"").substring(0,50)]);
+  }
+
+  el.innerHTML=`<div class="parsed"><strong>📋 ${entries.length} participante(s)</strong>
+    <table><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>
+    ${rows.map((r,i)=>`<tr class="${i===0?"gold":i===1?"silver":i===2?"bronze":""}">${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
+
+function renderOpenAnswers(){
+  const el=document.getElementById("openAnswers");
+  if(!el)return;
+  const entries=db.days[act]?.entries||[];
+  const withOA=entries.filter(e=>e.open&&e.open.length>0);
+  if(!withOA.length){el.innerHTML="";return}
+
+  const selOpts=OA_OPTS.map(o=>`<option value="${o}">${o} (${OA_SCORES[o]}pts)</option>`).join("");
+
+  el.innerHTML=`<div style="margin-top:14px"><h3 style="font-size:14px;margin-bottom:10px">✍️ Respuestas Abiertas — Evaluar</h3>
+    ${withOA.map(e=>
+      `<div class="oa-card"><div class="alias">${e.alias} <span style="font-size:11px;color:#888">(${e.site||siteOf(e.alias)||"sin site"})</span></div>
+      ${e.open.map((o,qi)=>`<div class="q-label">${o.q}</div><div class="answer">${o.a}</div>
+        <div class="score-row"><label>Puntuación:</label>
+        <select onchange="saveOAScore('${e.alias}',${qi},this.value)">
+          <option value="">— sin evaluar —</option>${selOpts}
+        </select></div>`).join("")}
+      </div>`
+    ).join("")}</div>`;
+
+  // restore selected values
+  setTimeout(()=>{
+    withOA.forEach(e=>{
+      e.open.forEach((o,qi)=>{
+        if(o.score!==null){
+          const selects=el.querySelectorAll(`select`);
+          // find the right select by iterating
+          let idx=0;
+          for(const we of withOA){
+            for(let i=0;i<we.open.length;i++){
+              if(we.alias===e.alias&&i===qi){
+                if(selects[idx])selects[idx].value=o.score;
+              }
+              idx++;
+            }
+          }
+        }
+      });
+    });
+  },0);
+}
+
+// ── STANDINGS ──
+function calcStandings(){
+  const pts={};SITES.forEach(s=>{pts[s]={total:0};DAYS.forEach(d=>pts[s][d.k]="-")});
+  DAYS.forEach(d=>{
+    const w=db.days[d.k]?.winners||[];
+    w.forEach((x,i)=>{
+      const site=x?.site||siteOf(x?.name||"");
+      if(site&&pts[site]){pts[site][d.k]=PTS[i];pts[site].total+=PTS[i]}
+    });
+  });
+  return Object.entries(pts).map(([s,v])=>({site:s,...v})).sort((a,b)=>b.total-a.total||a.site.localeCompare(b.site));
+}
+
+function renderStandings(){
+  const st=calcStandings();
+  document.getElementById("daySummary").innerHTML=DAYS.map(d=>{
+    const w=db.days[d.k]?.winners||[];
+    const has=w.some(x=>x?.name);
+    return`<div class="card" style="border-color:${d.c}"><h3 style="color:${d.c}">${d.i} ${d.l}</h3>
+      <div class="w">${has?w.map((x,i)=>x?.name?`${MEDALS[i]} ${x.name} (${x.site||siteOf(x.name)||"?"})`:"").filter(Boolean).join("<br>"):'<span style="color:#ccc">Pendiente</span>'}</div></div>`;
+  }).join("");
+  document.getElementById("siteTable").innerHTML=
+    `<tr><th>#</th><th>Site</th><th>PTS</th>${DAYS.map(d=>`<th>${d.i}</th>`).join("")}</tr>`+
+    st.map((r,i)=>`<tr><td>${i+1}</td><td>${r.site}</td><td class="pts-cell">${r.total}</td>${DAYS.map(d=>`<td style="color:${r[d.k]==="-"?"#ccc":"#1a2f5e"}">${r[d.k]}</td>`).join("")}</tr>`).join("");
+}
+
+// ── WIKI HTML ──
+function renderWiki(){
+  const st=calcStandings();
+  const dayHTML=d=>{
+    const w=db.days[d.k]?.winners||[];
+    const g=i=>{const x=w[i];return{name:x?.name||"—",site:x?.site||siteOf(x?.name||"")||"—"}};
+    return`<div style="background:#fff;border:2px solid ${d.c};border-radius:12px;padding:16px;margin-bottom:12px;">
+  <div style="margin-bottom:10px;">
+    <span style="font-size:18px;">${d.i}</span>
+    <span style="font-size:14px;font-weight:800;color:${d.c};margin-left:4px;">${d.l} — ${d.n}</span>
+  </div>
+  <div style="display:table;width:100%;border-top:1px solid #eee;padding-top:10px;">
+    <div style="display:table-row;">
+${[0,1,2].map(i=>{const x=g(i);return`      <div style="display:table-cell;width:33%;text-align:center;padding:4px;${i===1?"border-left:1px solid #eee;border-right:1px solid #eee;":""}">
+        <div style="font-size:24px;">${MEDALS[i]}</div>
+        <div style="font-size:13px;font-weight:700;color:#1a2f5e;margin-top:2px;">${x.name}</div>
+        <div style="font-size:11px;color:#888;">Site: ${x.site}</div>
+      </div>`}).join("\n")}
+    </div>
+  </div>
+</div>`;};
+  const siteRow=(r,i)=>{const bg=i%2===0?"#fff":"#f8f9fa";
+    return`  <div style="display:table;width:100%;background:${bg};border-bottom:1px solid #eee;">
+    <div style="display:table-row;font-size:12px;">
+      <div style="display:table-cell;width:7%;padding:7px 6px;text-align:center;font-weight:700;color:#1a2f5e;">${i+1}</div>
+      <div style="display:table-cell;width:17%;padding:7px 6px;font-weight:600;">${r.site}</div>
+      <div style="display:table-cell;width:12%;padding:7px 4px;text-align:center;font-weight:800;color:#1a2f5e;">${r.total}</div>
+${DAYS.map(d=>`      <div style="display:table-cell;width:12%;padding:7px 4px;text-align:center;color:${r[d.k]==="-"?"#ccc":"#1a2f5e"};">${r[d.k]}</div>`).join("\n")}
+    </div>
+  </div>`;};
+  document.getElementById("wikiOut").value=`{{transclude name="ALLSTARS_TEMPLATE"/}}
+{{html}}
+<div style="font-family:Segoe UI,sans-serif;max-width:1100px;margin:0 auto;">
+<div style="height:30px;"></div>
+<div style="display:table;width:100%;">
+<div style="display:table-row;">
+<div style="display:table-cell;width:42%;vertical-align:top;padding-right:16px;">
+
+${DAYS.map(d=>dayHTML(d)).join("\n\n")}
+
+</div>
+<div style="display:table-cell;width:58%;vertical-align:top;padding-left:16px;">
+<div style="background:#fff;border-radius:12px;border:1px solid #e0e0e0;overflow:hidden;">
+  <div style="background:#1a2f5e;color:#fff;padding:12px 16px;font-size:15px;font-weight:800;">🏆 Site Standings</div>
+  <div style="display:table;width:100%;background:#e6f0ff;">
+    <div style="display:table-row;font-size:10px;font-weight:700;text-transform:uppercase;color:#1a2f5e;letter-spacing:0.5px;">
+      <div style="display:table-cell;width:7%;padding:8px 6px;text-align:center;">#</div>
+      <div style="display:table-cell;width:17%;padding:8px 6px;">Site</div>
+      <div style="display:table-cell;width:12%;padding:8px 4px;text-align:center;">PTS</div>
+${DAYS.map(d=>`      <div style="display:table-cell;width:12%;padding:8px 4px;text-align:center;">${d.i}</div>`).join("\n")}
+    </div>
+  </div>
+${st.map((r,i)=>siteRow(r,i)).join("\n")}
+</div>
+<div style="text-align:center;color:#888;font-size:12px;margin-top:8px;">🥇 = 3 pts · 🥈 = 2 pts · 🥉 = 1 pt</div>
+</div>
+</div>
+</div>
+</div>
+{{/html}}
+{{transclude name="EUSC_Process_Excellence_Footer"/}}`;
+}
+
+function copyWiki(){navigator.clipboard.writeText(document.getElementById("wikiOut").value);toast("📋 Copiado")}
+function dlBackup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="allstars-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("💾 Descargado")}
+function impBackup(){try{db=JSON.parse(document.getElementById("impArea").value);save();init();toast("📥 Importado")}catch(e){toast("❌ JSON inválido")}}
+
+init();
+</script>
+</body>
+</html>
